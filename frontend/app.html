@@ -1,0 +1,806 @@
+<!DOCTYPx html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>NeuroLab: Agentic AI for EEG Analysis</title>
+<style>
+:root{--bg:#0A1628;--surface:#0D1B2A;--card:#122540;--border:#1A3050;--accent:#1B7FA8;--accent-h:#22A5D9;--glow:#5DC8F0;--green:#2ECC71;--amber:#E67E22;--red:#C0392B;--violet:#8E44AD;--gold:#F0AD4E;--text:#E8F4FD;--text-dim:#7FB3CC;--text-mute:#4A6D85;--radius:10px;--tr:.22s ease}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;line-height:1.6}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:var(--surface)}::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+.layout{display:flex;height:100vh;overflow:hidden}
+
+/* SIDEBAR */
+.sidebar{width:250px;min-width:250px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow-y:auto}
+.sb-logo{padding:20px 18px 14px;border-bottom:1px solid var(--border)}
+.sb-logo h1{font-size:1.05rem;font-weight:700}.sb-logo h1 span{color:var(--glow)}
+.sb-logo p{font-size:.67rem;color:var(--text-dim);margin-top:2px}
+.sb-user{padding:10px 18px;background:rgba(27,127,168,.08);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.sb-user .avatar{width:32px;height:32px;background:var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem}
+.sb-user .uname{font-size:.82rem;font-weight:600;color:var(--text)}
+.sb-user .urole{font-size:.68rem;color:var(--text-dim)}
+.eeg-wave{width:100%;height:28px;padding:0 18px;margin:8px 0 2px}
+.wave-path{stroke:var(--glow);stroke-width:1.4;fill:none;stroke-dasharray:300;stroke-dashoffset:300;animation:draw-wave 2s ease forwards}
+@keyframes draw-wave{to{stroke-dashoffset:0}}
+.nav{flex:1;padding:6px 0}
+.nav-item{display:flex;align-items:center;gap:9px;padding:9px 18px;color:var(--text-dim);font-size:.85rem;font-weight:500;cursor:pointer;border-left:3px solid transparent;transition:var(--tr)}
+.nav-item:hover{color:var(--text);background:rgba(27,127,168,.1)}
+.nav-item.active{color:var(--glow);border-left-color:var(--glow);background:rgba(93,200,240,.07)}
+.nav-item .icon{font-size:.95rem;width:18px;text-align:center}
+.nav-section{padding:10px 18px 4px;font-size:.65rem;color:var(--text-mute);text-transform:uppercase;letter-spacing:.6px;font-weight:700}
+.sb-footer{padding:12px 18px;border-top:1px solid var(--border);font-size:.67rem;color:var(--text-mute)}
+.status-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--green);margin-right:4px;box-shadow:0 0 5px var(--green)}
+.sb-logout{width:100%;margin-top:8px;padding:7px;background:transparent;border:1px solid var(--border);border-radius:8px;color:var(--text-dim);font-size:.78rem;cursor:pointer;transition:var(--tr)}
+.sb-logout:hover{border-color:var(--red);color:var(--red)}
+
+/* MAIN */
+.main{flex:1;overflow-y:auto;display:flex;flex-direction:column}
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:12px 24px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.topbar h2{font-size:.95rem;font-weight:600}.topbar p{font-size:.73rem;color:var(--text-dim);margin-top:1px}
+.api-badge{display:flex;align-items:center;gap:6px;background:rgba(27,127,168,.15);border:1px solid var(--accent);border-radius:20px;padding:4px 12px;font-size:.7rem;color:var(--glow);font-weight:600}
+.content{flex:1;padding:24px}
+
+/* PANELS */
+.tab-panel{display:none}.tab-panel.active{display:block}
+
+/* CARDS */
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.grid-5{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:18px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.metric-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:13px 15px}
+.metric-card .label{font-size:.7rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.metric-card .value{font-size:1.35rem;font-weight:700}.metric-card .unit{font-size:.72rem;color:var(--text-dim);margin-left:3px}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 18px;border-radius:var(--radius);font-size:.83rem;font-weight:600;cursor:pointer;border:none;transition:var(--tr)}
+.btn-primary{background:var(--accent);color:#fff}.btn-primary:hover{background:var(--accent-h);box-shadow:0 0 10px rgba(27,127,168,.4)}
+.btn-secondary{background:transparent;border:1px solid var(--border);color:var(--text-dim)}.btn-secondary:hover{border-color:var(--accent);color:var(--text)}
+.btn-danger{background:var(--red);color:#fff}.btn-danger:hover{opacity:.85}
+.btn-sm{padding:5px 12px;font-size:.76rem}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn-mic{background:transparent;border:1px solid var(--border);color:var(--text-dim);padding:8px 12px;border-radius:var(--radius);cursor:pointer;font-size:1rem;transition:var(--tr)}
+.btn-mic:hover{border-color:var(--accent);color:var(--glow)}
+.btn-mic.listening{border-color:var(--red);color:var(--red);animation:mic-pulse 1s infinite}
+@keyframes mic-pulse{0%,100%{box-shadow:0 0 0 0 rgba(192,57,43,.4)}50%{box-shadow:0 0 0 6px rgba(192,57,43,0)}}
+
+/* RISK */
+.risk-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border-radius:20px;font-size:.78rem;font-weight:700;letter-spacing:.4px;text-transform:uppercase}
+.risk-low{background:rgba(46,204,113,.15);color:var(--green);border:1px solid var(--green)}
+.risk-moderate{background:rgba(230,126,34,.15);color:var(--amber);border:1px solid var(--amber)}
+.risk-high{background:rgba(192,57,43,.15);color:var(--red);border:1px solid var(--red);animation:pulse-red 1.5s infinite}
+@keyframes pulse-red{0%,100%{box-shadow:0 0 8px rgba(192,57,43,.3)}50%{box-shadow:0 0 16px rgba(192,57,43,.6)}}
+
+/* SECTION HEADERS */
+.sh{display:flex;align-items:center;gap:7px;font-size:.78rem;font-weight:700;color:var(--glow);text-transform:uppercase;letter-spacing:.6px;margin-bottom:12px;padding-bottom:7px;border-bottom:1px solid var(--border)}
+
+/* BAND BARS */
+.band-row{display:flex;align-items:center;gap:9px;margin-bottom:7px}
+.band-label{width:48px;font-size:.76rem;color:var(--text-dim);font-weight:600}
+.band-bar-wrap{flex:1;background:var(--surface);border-radius:4px;height:13px;overflow:hidden}
+.band-bar{height:100%;border-radius:4px;transition:width .8s ease}
+.band-value{width:48px;font-size:.72rem;color:var(--text-dim);text-align:right}
+
+/* ALERTS */
+.alert{padding:9px 13px;border-radius:var(--radius);font-size:.8rem;margin-bottom:12px;display:flex;align-items:center;gap:7px}
+.alert-info{background:rgba(27,127,168,.12);border:1px solid var(--accent);color:var(--glow)}
+.alert-danger{background:rgba(192,57,43,.12);border:1px solid var(--red);color:#e57373}
+.alert-success{background:rgba(46,204,113,.10);border:1px solid var(--green);color:var(--green)}
+.alert-warn{background:rgba(230,126,34,.10);border:1px solid var(--amber);color:var(--amber)}
+
+/* REPORT */
+.report-text{font-size:.86rem;line-height:1.8;color:var(--text);white-space:pre-wrap;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;max-height:480px;overflow-y:auto}
+
+/* TABLE */
+table{width:100%;border-collapse:collapse;font-size:.8rem}
+th{background:var(--surface);color:var(--text-dim);font-size:.7rem;text-transform:uppercase;letter-spacing:.4px;padding:7px 11px;border-bottom:1px solid var(--border);text-align:left}
+td{padding:7px 11px;border-bottom:1px solid rgba(26,48,80,.4)}
+tr:hover td{background:rgba(27,127,168,.05)}
+
+/* CHAT */
+.chat-window{height:340px;overflow-y:auto;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:10px;display:flex;flex-direction:column;gap:10px}
+.chat-msg{display:flex;flex-direction:column;max-width:82%}
+.chat-msg.user{align-self:flex-end;align-items:flex-end}
+.chat-msg.bot{align-self:flex-start}
+.chat-bubble{padding:9px 13px;border-radius:13px;font-size:.83rem;line-height:1.5}
+.chat-msg.user .chat-bubble{background:var(--accent);color:#fff;border-bottom-right-radius:3px}
+.chat-msg.bot .chat-bubble{background:var(--card);border:1px solid var(--border);border-bottom-left-radius:3px;border-left:3px solid var(--accent)}
+.chat-label{font-size:.67rem;color:var(--text-mute);margin-bottom:2px}
+.chat-input-row{display:flex;gap:7px}
+.chat-input{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:9px 13px;color:var(--text);font-size:.83rem;outline:none;transition:var(--tr)}
+.chat-input:focus{border-color:var(--accent);box-shadow:0 0 7px rgba(27,127,168,.2)}
+.chat-input::placeholder{color:var(--text-mute)}
+.suggestions{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:9px}
+.chip{padding:4px 10px;background:rgba(27,127,168,.12);border:1px solid var(--accent);border-radius:18px;font-size:.7rem;color:var(--glow);cursor:pointer;transition:var(--tr)}
+.chip:hover{background:rgba(27,127,168,.25)}
+
+/* UPLOAD */
+.upload-zone{border:2px dashed var(--border);border-radius:var(--radius);padding:40px 24px;text-align:center;cursor:pointer;transition:var(--tr);background:rgba(27,127,168,.03)}
+.upload-zone:hover,.upload-zone.drag-over{border-color:var(--accent-h);background:rgba(27,127,168,.08)}
+.upload-zone .ui{font-size:2.4rem;margin-bottom:8px}
+.upload-zone h3{font-size:.95rem;margin-bottom:4px}
+.upload-zone p{font-size:.78rem;color:var(--text-dim)}
+
+/* PATIENTS */
+.patient-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-bottom:9px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;transition:var(--tr)}
+.patient-card:hover{border-color:var(--accent);background:rgba(27,127,168,.06)}
+.patient-card .pc-code{font-size:.88rem;font-weight:700;color:var(--text)}
+.patient-card .pc-meta{font-size:.73rem;color:var(--text-dim);margin-top:2px}
+.session-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:12px 15px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between}
+.session-label{font-size:.85rem;font-weight:600}
+.session-meta{font-size:.72rem;color:var(--text-dim);margin-top:2px}
+
+/* COMPARATOR */
+.compare-sess-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px 15px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between}
+.trend-improving{color:var(--green);font-weight:700}
+.trend-worsening{color:var(--red);font-weight:700}
+.trend-stable{color:var(--amber);font-weight:700}
+.band-shift-row{display:flex;align-items:center;gap:9px;padding:5px 0;border-bottom:1px solid rgba(26,48,80,.4);font-size:.8rem}
+.shift-up{color:var(--red)}.shift-down{color:var(--green)}.shift-stable{color:var(--text-mute)}
+
+/* OPTIONS */
+.options-panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px 16px;margin-bottom:14px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.option-label{display:flex;align-items:center;gap:7px;font-size:.8rem;color:var(--text-dim);cursor:pointer}
+.option-label input[type=checkbox]{accent-color:var(--accent);width:14px;height:14px}
+
+/* MISC */
+.psd-img{width:100%;border-radius:var(--radius);border:1px solid var(--border);margin-top:8px}
+.meta-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;font-size:.8rem}
+.meta-row{display:flex;gap:7px}
+.meta-key{color:var(--text-dim);min-width:130px}
+.meta-val{color:var(--text);font-weight:500}
+.scroll-section{max-height:260px;overflow-y:auto}
+.hidden{display:none!important}
+.input-field{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--text);font-size:.83rem;outline:none;transition:var(--tr)}
+.input-field:focus{border-color:var(--accent)}
+
+/* LOADER */
+.loader-overlay{display:none;position:fixed;inset:0;background:rgba(10,22,40,.85);z-index:999;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+.loader-overlay.show{display:flex}
+.spinner{width:44px;height:44px;border:3px solid var(--border);border-top-color:var(--glow);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loader-text{font-size:.88rem;color:var(--glow);font-weight:600}
+.loader-sub{font-size:.75rem;color:var(--text-dim)}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(10,22,40,.8);z-index:500;align-items:center;justify-content:center}
+.modal-overlay.show{display:flex}
+.modal{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:28px;width:100%;max-width:420px}
+.modal h3{font-size:1rem;font-weight:700;margin-bottom:16px}
+.modal .form-group{margin-bottom:14px}
+.modal label{display:block;font-size:.73rem;font-weight:600;color:var(--text-dim);text-transform:uppercase;margin-bottom:5px}
+.modal-footer{display:flex;gap:8px;justify-content:flex-end;margin-top:20px}
+
+@media(max-width:900px){.sidebar{display:none}.grid-4,.grid-5{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="loader-overlay" id="loader">
+  <div class="spinner"></div>
+  <div class="loader-text" id="loader-text">Processing…</div>
+  <div class="loader-sub"  id="loader-sub"></div>
+</div>
+
+<!-- NEW PATIENT MODAL -->
+<div class="modal-overlay" id="modal-patient">
+  <div class="modal">
+    <h3>➕ New Patient</h3>
+    <div class="form-group"><label>Patient Code *</label><input class="input-field" id="np-code" placeholder="e.g. PAT-0042"></div>
+    <div class="form-group"><label>Full Name</label><input class="input-field" id="np-name" placeholder="Optional"></div>
+    <div class="form-group" style="display:flex;gap:10px">
+      <div style="flex:1"><label>Gender</label><input class="input-field" id="np-gender" placeholder="Male / Female / Other"></div>
+      <div style="flex:1"><label>Birthdate</label><input class="input-field" id="np-dob" type="date"></div>
+    </div>
+    <div class="form-group"><label>Notes</label><input class="input-field" id="np-notes" placeholder="Clinical notes…"></div>
+    <div id="np-error" class="alert alert-danger hidden"><span>⚠️</span><span id="np-error-msg"></span></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-patient')">Cancel</button>
+      <button class="btn btn-primary" onclick="createPatient()">Create Patient</button>
+    </div>
+  </div>
+</div>
+
+<div class="layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sb-logo">
+      <h1>🧠 Neuro<span>Lab</span></h1>
+      <p>Agentic AI for EEG Analysis</p>
+    </div>
+    <div class="sb-user">
+      <div class="avatar" id="sb-avatar">?</div>
+      <div><div class="uname" id="sb-uname">Loading…</div><div class="urole" id="sb-urole">—</div></div>
+    </div>
+    <div class="eeg-wave">
+      <svg viewBox="0 0 200 28" xmlns="http://www.w3.org/2000/svg">
+        <path class="wave-path" d="M0,14 L20,14 L25,5 L30,23 L35,3 L40,25 L45,9 L50,18 L55,14 L80,14 L85,7 L90,21 L95,11 L100,19 L105,14 L140,14 L145,4 L150,24 L155,2 L160,26 L165,8 L170,18 L175,14 L200,14"/>
+      </svg>
+    </div>
+    <nav class="nav">
+      <div class="nav-section">Workspace</div>
+      <div class="nav-item active" data-target="patients" onclick="switchNav(this,'patients')"><span class="icon">👥</span> Patients</div>
+      <div class="nav-item" data-target="upload"   onclick="switchNav(this,'upload')"><span class="icon">📂</span> Upload EDF</div>
+      <div class="nav-section">Analysis</div>
+      <div class="nav-item" data-target="signal"   onclick="switchNav(this,'signal')"><span class="icon">📊</span> Signal</div>
+      <div class="nav-item" data-target="clinical" onclick="switchNav(this,'clinical')"><span class="icon">🏥</span> Clinical</div>
+      <div class="nav-item" data-target="report"   onclick="switchNav(this,'report')"><span class="icon">📄</span> AI Report</div>
+      <div class="nav-item" data-target="chat"     onclick="switchNav(this,'chat')"><span class="icon">💬</span> Chat</div>
+      <div class="nav-section">Research</div>
+      <div class="nav-item" data-target="compare"  onclick="switchNav(this,'compare')"><span class="icon">📈</span> History Compare</div>
+    </nav>
+    <div class="sb-footer">
+      <div><span class="status-dot"></span>API connected </div>
+      <button class="sb-logout" onclick="logout()">⏻ Sign Out</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <div><h2 id="topbar-title">Patients</h2><p id="topbar-sub">Select a patient to begin analysis</p></div>
+      <div class="api-badge"><span>⚡</span> EEG Analysis</div>
+    </div>
+    <div class="content">
+
+      <!-- ══ PATIENTS ══ -->
+      <div id="panel-patients" class="tab-panel active">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+          <div class="sh" style="margin:0;border:none;padding:0">👥 Patient Registry</div>
+          <button class="btn btn-primary" onclick="openModal('modal-patient')">+ New Patient</button>
+        </div>
+        <div id="patients-list"><div class="alert alert-info"><span>ℹ️</span> Loading patients…</div></div>
+      </div>
+
+      <!-- ══ PATIENT DETAIL (inside patients panel) ══ -->
+      <div id="panel-patient-detail" class="tab-panel">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px">
+          <button class="btn btn-secondary btn-sm" onclick="switchNav(document.querySelector('[data-target=patients]'),'patients');loadPatients()">← Back</button>
+          <div class="sh" style="margin:0;border:none;padding:0" id="detail-title">Patient Detail</div>
+        </div>
+        <div id="patient-detail-content"></div>
+      </div>
+
+      <!-- ══ UPLOAD ══ -->
+      <div id="panel-upload" class="tab-panel">
+        <div class="sh">⬆ Upload EEG Recording</div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-bottom:14px">
+          <label style="font-size:.75rem;font-weight:600;color:var(--text-dim);text-transform:uppercase;display:block;margin-bottom:6px">Patient *</label>
+          <select id="upload-patient" class="input-field">
+            <option value="">— Select patient —</option>
+          </select>
+        </div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-bottom:14px">
+          <label style="font-size:.75rem;font-weight:600;color:var(--text-dim);text-transform:uppercase;display:block;margin-bottom:6px">Session Label</label>
+          <input id="upload-label" class="input-field" type="text" placeholder="e.g. Baseline Jan 2024" value="New Session">
+        </div>
+        <div class="options-panel">
+          <label class="option-label"><input type="checkbox" id="opt-sleep"> Sleep staging</label>
+          <label class="option-label"><input type="checkbox" id="opt-knowledge"> RAG scientific context</label>
+        </div>
+        <div class="upload-zone" id="drop-zone" ondragover="onDragOver(event)" ondragleave="onDragLeave()" ondrop="onDrop(event)" onclick="document.getElementById('file-input').click()">
+          <div class="ui">🧠</div>
+          <h3>Drop your EDF file here</h3>
+          <p>or click to browse · .edf format only</p>
+        </div>
+        <input type="file" id="file-input" accept=".edf" style="display:none" onchange="onFileSelected(this)">
+        <div id="file-selected" class="alert alert-info hidden" style="margin-top:12px"><span>📁</span><span id="file-name-label"></span></div>
+        <div style="margin-top:14px;display:flex;gap:9px">
+          <button class="btn btn-primary" id="analyze-btn" onclick="runAnalysis()" disabled>🔬 Run Analysis</button>
+        </div>
+        <div id="upload-error" class="alert alert-danger hidden" style="margin-top:10px"><span>⚠️</span><span id="upload-error-msg"></span></div>
+      </div>
+
+      <!-- ══ SIGNAL ══ -->
+      <div id="panel-signal" class="tab-panel">
+        <div id="signal-ph" class="alert alert-info"><span>📊</span> Run an analysis first.</div>
+        <div id="signal-content" class="hidden">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+            <div class="sh" style="margin:0;border:none;padding:0">📊 Signal Overview</div>
+            <div id="risk-badge-wrap"></div>
+          </div>
+          <div class="grid-5" id="metrics-grid"></div>
+          <div id="bad-ch-alert" class="alert alert-warn hidden"><span>⚠️</span><span id="bad-ch-text"></span></div>
+          <div class="sh" style="margin-top:18px">⚡ Frequency Band Power</div>
+          <div id="band-bars"></div>
+          <div class="sh" style="margin-top:18px">📈 PSD Chart</div>
+          <img id="psd-image" class="psd-img hidden" alt="PSD">
+          <div id="events-section" class="hidden">
+            <div class="sh" style="margin-top:18px">⚡ Epileptiform Events</div>
+            <div class="scroll-section"><table><thead><tr><th>Type</th><th>Channel</th><th>Time(s)</th><th>Amplitude</th><th>Duration(ms)</th></tr></thead><tbody id="events-tbody"></tbody></table></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ CLINICAL ══ -->
+      <div id="panel-clinical" class="tab-panel">
+        <div id="clinical-ph" class="alert alert-info"><span>🏥</span> Run an analysis first.</div>
+        <div id="clinical-content" class="hidden">
+          <div class="sh">👤 Patient & Recording Metadata</div>
+          <div class="meta-grid" id="meta-grid"></div>
+          <div id="sleep-section" class="hidden" style="margin-top:20px">
+            <div class="sh">😴 Sleep Stage Classification</div>
+            <div class="grid-4" id="sleep-metrics"></div>
+            <img id="sleep-img" class="psd-img hidden" alt="Hypnogram">
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ REPORT ══ -->
+      <div id="panel-report" class="tab-panel">
+        <div id="report-ph" class="alert alert-info"><span>📄</span> Run an analysis first.</div>
+        <div id="report-content" class="hidden">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+            <div class="sh" style="margin:0;border:none;padding:0">📄 AI Clinical Report</div>
+            <button class="btn btn-primary btn-sm" onclick="downloadPDF()">📥 PDF</button>
+          </div>
+          <div class="report-text" id="report-text"></div>
+          <div id="science-section" class="hidden" style="margin-top:18px">
+            <div class="sh">🧬 Scientific Context (RAG)</div>
+            <div class="report-text" id="science-text" style="max-height:200px"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ CHAT ══ -->
+      <div id="panel-chat" class="tab-panel">
+        <div id="chat-ph" class="alert alert-info"><span>💬</span> Run an analysis first to enable the chatbot.</div>
+        <div id="chat-content" class="hidden">
+          <div class="sh">💬 Discuss the Report with AI</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px">
+            <span style="font-size:.72rem;color:var(--text-dim);font-weight:600">SMART SUGGESTIONS</span>
+            <button class="btn btn-secondary btn-sm" onclick="loadSmartSuggestions()">🔄 Refresh</button>
+          </div>
+          <div class="suggestions" id="chat-suggestions"><span style="font-size:.72rem;color:var(--text-mute)">Loading…</span></div>
+          <div class="chat-window" id="chat-window">
+            <div class="chat-msg bot"><div class="chat-label">🧠 NeuroLab Assistant</div>
+              <div class="chat-bubble">Hi! I've read the EEG report. Ask me anything about the findings.</div></div>
+          </div>
+          <div class="chat-input-row">
+            <button class="btn-mic" id="mic-btn" onclick="toggleVoice()" title="Voice input">🎤</button>
+            <input class="chat-input" id="chat-input" type="text" placeholder="Ask about the findings…" onkeydown="if(event.key==='Enter')sendChat()">
+            <button class="btn btn-primary" onclick="sendChat()">Send</button>
+            <button class="btn btn-secondary" onclick="resetChat()">Clear</button>
+          </div>
+          <div id="voice-status" style="font-size:.7rem;color:var(--red);margin-top:4px;display:none">🔴 Listening… speak now</div>
+        </div>
+      </div>
+
+      <!-- ══ HISTORY COMPARE ══ -->
+      <div id="panel-compare" class="tab-panel">
+        <div class="sh">📈 Patient History Comparator</div>
+        <p style="font-size:.82rem;color:var(--text-dim);margin-bottom:18px">Compare EEG sessions from the same patient over time to detect trends in seizure risk, band power, and anomalies.</p>
+
+        <!-- Patient selector for compare -->
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-bottom:16px">
+          <label style="font-size:.73rem;font-weight:600;color:var(--text-dim);text-transform:uppercase;display:block;margin-bottom:6px">Select Patient</label>
+          <select id="compare-patient" class="input-field" onchange="loadPatientSessionsForCompare()">
+            <option value="">— Select patient —</option>
+          </select>
+        </div>
+
+        <!-- Session picker from DB -->
+        <div id="compare-db-sessions" class="hidden" style="margin-bottom:16px">
+          <div class="sh" style="margin-bottom:10px">📁 Saved Sessions (click to add)</div>
+          <div id="db-sessions-list"></div>
+        </div>
+
+        <!-- Manual EDF upload fallback -->
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:16px">
+          <div class="sh" style="margin-bottom:10px">➕ Add Session from EDF</div>
+          <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap">
+            <div style="flex:1;min-width:160px">
+              <label style="font-size:.72rem;color:var(--text-dim);display:block;margin-bottom:4px">Label</label>
+              <input id="sess-label" class="input-field" type="text" placeholder="e.g. Jan 2024 – Baseline">
+            </div>
+            <div style="flex:1;min-width:160px">
+              <label style="font-size:.72rem;color:var(--text-dim);display:block;margin-bottom:4px">EDF File</label>
+              <input id="sess-file" type="file" accept=".edf" style="font-size:.78rem;color:var(--text-dim)">
+            </div>
+            <button class="btn btn-primary" onclick="addCompareSession()">+ Add</button>
+          </div>
+          <div id="sess-error" class="alert alert-danger hidden" style="margin-top:9px;margin-bottom:0"><span>⚠️</span><span id="sess-error-msg"></span></div>
+        </div>
+
+        <div id="compare-sessions-list" style="margin-bottom:14px"></div>
+        <div style="display:flex;gap:9px;margin-bottom:20px">
+          <button class="btn btn-primary" id="compare-btn" onclick="runComparison()" disabled>🔬 Compare Sessions</button>
+          <button class="btn btn-secondary" onclick="clearCompareSessions()">🗑 Clear</button>
+        </div>
+
+        <div id="compare-results" class="hidden">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+            <div class="sh" style="margin:0;border:none;padding:0">Overall Risk Trend</div>
+            <div id="trend-badge"></div>
+          </div>
+          <div class="sh">📊 Session Metrics</div>
+          <div style="overflow-x:auto;margin-bottom:18px">
+            <table id="compare-table">
+              <thead><tr><th>Session</th><th>Risk</th><th>Events</th><th>Peaks</th><th>Delta%</th><th>Theta%</th><th>Alpha%</th><th>Beta%</th><th>Gamma%</th></tr></thead>
+              <tbody id="compare-tbody"></tbody>
+            </table>
+          </div>
+          <div class="sh" style="margin-top:18px">📉 Band Power Shifts</div>
+          <div id="band-shifts-list" style="margin-bottom:16px"></div>
+          <div id="anomalies-section" class="hidden">
+            <div class="alert alert-warn"><span>⚠️</span><span><strong>New anomalies in latest session:</strong> <span id="anomalies-text"></span></span></div>
+          </div>
+          <div class="sh" style="margin-top:18px">🧠 AI Trend Analysis</div>
+          <div class="report-text" id="compare-report"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+const API='/api';
+const BAND_COLORS={Delta:'#5DADE2',Theta:'#1B7FA8',Alpha:'#F0AD4E',Beta:'#D9534F',Gamma:'#8E44AD'};
+const TOPBAR={patients:['Patients','Manage patient registry'],upload:['Upload EDF','Supported format: European Data Format (.edf)'],signal:['Signal Analysis','Band power · Events · PSD'],clinical:['Clinical Data','Patient metadata · Sleep staging'],report:['AI Clinical Report','LLaMA-3.3-70b generated interpretation'],chat:['Chat with the Report','Voice-enabled · Smart contextual suggestions'],compare:['History Comparator','Longitudinal EEG trend analysis']};
+let _file=null,_analysisData=null,_compareSessions=[],_isListening=false,_recognition=null,_selectedPatientId=null;
+
+// ── AUTH HEADER ────────────────────────────────────────────────
+function authH(){return{Authorization:`Bearer ${localStorage.getItem('ns_token')}`}}
+function authJSON(){return{'Content-Type':'application/json',...authH()}}
+
+// ── INIT ───────────────────────────────────────────────────────
+window.onload=async()=>{
+  const token=localStorage.getItem('ns_token');
+  if(!token){window.location.href='/';return}
+  const u=localStorage.getItem('ns_fullname')||localStorage.getItem('ns_username')||'User';
+  const r=localStorage.getItem('ns_role')||'clinician';
+  document.getElementById('sb-avatar').textContent=u.charAt(0).toUpperCase();
+  document.getElementById('sb-uname').textContent=u;
+  document.getElementById('sb-urole').textContent=r.charAt(0).toUpperCase()+r.slice(1);
+  await loadPatients();
+  await populatePatientDropdowns();
+};
+
+function logout(){localStorage.clear();window.location.href='/';}
+
+// ── NAV ────────────────────────────────────────────────────────
+function switchNav(el,target){
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  // patient-detail uses patients panel slot
+  if(target==='patient-detail'){document.getElementById('panel-patient-detail').classList.add('active')}
+  else{document.getElementById('panel-'+target).classList.add('active')}
+  const[t,s]=TOPBAR[target]||['NeuroLab',''];
+  document.getElementById('topbar-title').textContent=t;
+  document.getElementById('topbar-sub').textContent=s;
+}
+
+// ── PATIENTS ───────────────────────────────────────────────────
+async function loadPatients(){
+  try{
+    const res=await fetch(`${API}/patients/`,{headers:authH()});
+    if(!res.ok){if(res.status===401){logout();return}throw new Error()}
+    const patients=await res.json();
+    const list=document.getElementById('patients-list');
+    if(!patients.length){list.innerHTML='<div class="alert alert-info"><span>ℹ️</span> No patients yet. Create your first patient.</div>';return}
+    list.innerHTML=patients.map(p=>`
+      <div class="patient-card" onclick="viewPatient(${p.id})">
+        <div>
+          <div class="pc-code">🧑‍⚕️ ${p.patient_code}${p.full_name?' — '+p.full_name:''}</div>
+          <div class="pc-meta">${p.session_count} session${p.session_count!==1?'s':''} · ${p.gender||'—'} · DOB: ${p.birthdate||'—'}</div>
+        </div>
+        <div style="display:flex;gap:7px">
+          <button class="btn btn-secondary btn-sm" onclick="event.stopPropagation();viewPatient(${p.id})">View</button>
+          <button class="btn btn-danger btn-sm" onclick="event.stopPropagation();deletePatient(${p.id})">✕</button>
+        </div>
+      </div>`).join('');
+  }catch(e){document.getElementById('patients-list').innerHTML='<div class="alert alert-danger"><span>⚠️</span> Failed to load patients.</div>'}
+}
+
+async function viewPatient(id){
+  _selectedPatientId=id;
+  showLoader('Loading patient…','');
+  try{
+    const res=await fetch(`${API}/patients/${id}`,{headers:authH()});
+    const p=await res.json();hideLoader();
+    document.getElementById('detail-title').textContent=`${p.patient_code}${p.full_name?' — '+p.full_name:''}`;
+    const riskColors={low:'var(--green)',moderate:'var(--amber)',high:'var(--red)',unknown:'var(--text-dim)'};
+    document.getElementById('patient-detail-content').innerHTML=`
+      <div class="grid-3" style="margin-bottom:16px">
+        <div class="metric-card"><div class="label">Patient Code</div><div class="value" style="font-size:1.1rem">${p.patient_code}</div></div>
+        <div class="metric-card"><div class="label">Gender</div><div class="value" style="font-size:1.1rem">${p.gender||'—'}</div></div>
+        <div class="metric-card"><div class="label">Sessions</div><div class="value">${p.sessions.length}</div></div>
+      </div>
+      ${p.notes?`<div class="alert alert-info" style="margin-bottom:14px"><span>📋</span>${p.notes}</div>`:''}
+      <div class="sh">📁 EEG Sessions</div>
+      ${p.sessions.length?p.sessions.map(s=>`
+        <div class="session-card">
+          <div>
+            <div class="session-label">${s.session_label}</div>
+            <div class="session-meta">${s.recorded_at||''} · ${s.duration_sec!=null?s.duration_sec+'s':''} · ${s.channels||'?'} ch · ${s.n_events} events</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="risk-badge risk-${s.seizure_risk||'low'}">${(s.seizure_risk||'unknown').toUpperCase()}</span>
+            <button class="btn btn-secondary btn-sm" onclick="loadSavedSession(${s.id})">Load</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteSession(${s.id},${p.id})">✕</button>
+          </div>
+        </div>`).join(''):'<div class="alert alert-info"><span>ℹ️</span> No sessions yet.</div>'}
+    `;
+    switchNav(document.querySelector('[data-target="patients"]'),'patient-detail');
+    document.getElementById('panel-patient-detail').classList.add('active');
+    document.getElementById('panel-patients').classList.remove('active');
+  }catch(e){hideLoader();alert('Failed to load patient.')}
+}
+
+async function createPatient(){
+  const code=document.getElementById('np-code').value.trim();
+  if(!code){document.getElementById('np-error').classList.remove('hidden');document.getElementById('np-error-msg').textContent='Patient code is required.';return}
+  try{
+    const res=await fetch(`${API}/patients/`,{method:'POST',headers:authJSON(),body:JSON.stringify({patient_code:code,full_name:document.getElementById('np-name').value.trim(),gender:document.getElementById('np-gender').value.trim(),birthdate:document.getElementById('np-dob').value,notes:document.getElementById('np-notes').value.trim()})});
+    const data=await res.json();
+    if(!res.ok){document.getElementById('np-error').classList.remove('hidden');document.getElementById('np-error-msg').textContent=data.detail||'Failed.';return}
+    closeModal('modal-patient');
+    ['np-code','np-name','np-gender','np-dob','np-notes'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('np-error').classList.add('hidden');
+    await loadPatients();await populatePatientDropdowns();
+  }catch(e){document.getElementById('np-error').classList.remove('hidden');document.getElementById('np-error-msg').textContent='Server error.'}
+}
+
+async function deletePatient(id){
+  if(!confirm('Delete this patient and ALL their sessions?'))return;
+  await fetch(`${API}/patients/${id}`,{method:'DELETE',headers:authH()});
+  await loadPatients();await populatePatientDropdowns();
+}
+
+async function deleteSession(sessId,patId){
+  if(!confirm('Delete this session?'))return;
+  await fetch(`${API}/patients/sessions/${sessId}`,{method:'DELETE',headers:authH()});
+  viewPatient(patId);
+}
+
+async function loadSavedSession(sessId){
+  showLoader('Loading session…','Restoring analysis context…');
+  try{
+    const res=await fetch(`${API}/load-session/${sessId}`,{method:'POST',headers:authH()});
+    const data=await res.json();hideLoader();
+    if(!res.ok){alert(data.detail||'Failed to load session.');return}
+    // Also fetch full detail for UI
+    const sr=await fetch(`${API}/patients/sessions/${sessId}`,{headers:authH()});
+    const sd=await sr.json();
+    _analysisData={summary:sd.eeg_summary,llm_report:sd.llm_report,patient_metadata:sd.patient_metadata};
+    populateSignalFromSummary(sd.eeg_summary,null,null);
+    populateClinical({patient_metadata:sd.patient_metadata,sleep_result:null});
+    populateReport({llm_report:sd.llm_report,scientific_context:null});
+    enableChat();
+    switchNav(document.querySelector('[data-target="signal"]'),'signal');
+    alert(`✅ Session "${data.session_label}" loaded into analysis context.`);
+  }catch(e){hideLoader();alert('Failed: '+e.message)}
+}
+
+async function populatePatientDropdowns(){
+  try{
+    const res=await fetch(`${API}/patients/`,{headers:authH()});
+    const patients=await res.json();
+    const opts=patients.map(p=>`<option value="${p.id}">${p.patient_code}${p.full_name?' — '+p.full_name:''}</option>`).join('');
+    document.getElementById('upload-patient').innerHTML='<option value="">— Select patient —</option>'+opts;
+    document.getElementById('compare-patient').innerHTML='<option value="">— Select patient —</option>'+opts;
+  }catch(e){}
+}
+
+// ── MODAL ──────────────────────────────────────────────────────
+function openModal(id){document.getElementById(id).classList.add('show')}
+function closeModal(id){document.getElementById(id).classList.remove('show')}
+
+// ── DRAG & DROP ────────────────────────────────────────────────
+function onDragOver(e){e.preventDefault();document.getElementById('drop-zone').classList.add('drag-over')}
+function onDragLeave(){document.getElementById('drop-zone').classList.remove('drag-over')}
+function onDrop(e){e.preventDefault();onDragLeave();if(e.dataTransfer.files[0])setFile(e.dataTransfer.files[0])}
+function onFileSelected(inp){if(inp.files[0])setFile(inp.files[0])}
+function setFile(f){_file=f;document.getElementById('file-name-label').textContent=`${f.name} (${(f.size/1024).toFixed(1)} KB)`;document.getElementById('file-selected').classList.remove('hidden');document.getElementById('analyze-btn').disabled=false;document.getElementById('upload-error').classList.add('hidden')}
+
+// ── ANALYSIS ───────────────────────────────────────────────────
+async function runAnalysis(){
+  if(!_file)return;
+  const patientId=document.getElementById('upload-patient').value;
+  if(!patientId){document.getElementById('upload-error').classList.remove('hidden');document.getElementById('upload-error-msg').textContent='Please select a patient first.';return}
+  showLoader('Analysing EEG signal…','Running ICA · Band power · Epileptiform detection…');
+  const form=new FormData();
+  form.append('file',_file);
+  form.append('run_sleep',document.getElementById('opt-sleep').checked);
+  form.append('run_knowledge',document.getElementById('opt-knowledge').checked);
+  form.append('patient_id',patientId);
+  form.append('session_label',document.getElementById('upload-label').value||'New Session');
+  try{
+    const res=await fetch(`${API}/analyze`,{method:'POST',headers:authH(),body:form});
+    const data=await res.json();hideLoader();
+    if(!res.ok||!data.success){document.getElementById('upload-error').classList.remove('hidden');document.getElementById('upload-error-msg').textContent=data.detail||'Analysis failed.';return}
+    _analysisData=data;
+    populateSignalFromSummary(data.summary,data.psd_image_b64,data.summary.epileptiform_events);
+    populateClinical(data);populateReport(data);enableChat();
+    await loadPatients();
+    switchNav(document.querySelector('[data-target="signal"]'),'signal');
+  }catch(e){hideLoader();document.getElementById('upload-error').classList.remove('hidden');document.getElementById('upload-error-msg').textContent=`Cannot reach API: ${e.message}`}
+}
+
+// ── SIGNAL ─────────────────────────────────────────────────────
+function populateSignalFromSummary(s,psdB64,events){
+  document.getElementById('signal-ph').classList.add('hidden');document.getElementById('signal-content').classList.remove('hidden');
+  const risk=(s.seizure_risk||'low').toLowerCase();
+  const icons={low:'✅',moderate:'⚠️',high:'🚨'};
+  document.getElementById('risk-badge-wrap').innerHTML=`<div class="risk-badge risk-${risk}">${icons[risk]||''} ${risk.toUpperCase()}</div>`;
+  const iaf=s.alpha_peak_freq?`${s.alpha_peak_freq} Hz`:'N/A';
+  document.getElementById('metrics-grid').innerHTML=[{l:'Channels',v:s.channels,u:''},{l:'Duration',v:s.duration_sec,u:'s'},{l:'Sampling',v:s.sampling_rate,u:'Hz'},{l:'Peaks',v:s.peaks_detected,u:''},{l:'IAF',v:iaf,u:''}].map(m=>`<div class="metric-card"><div class="label">${m.l}</div><div class="value">${m.v}<span class="unit">${m.u}</span></div></div>`).join('');
+  if(s.bad_channels&&s.bad_channels.length){document.getElementById('bad-ch-text').textContent=`Bad channels: ${s.bad_channels.join(', ')}`;document.getElementById('bad-ch-alert').classList.remove('hidden')}
+  const bp=s.band_power||{},rel=s.band_power_relative||{};
+  const maxR=Math.max(...Object.values(rel));
+  document.getElementById('band-bars').innerHTML=Object.entries(bp).map(([b])=>{const pct=maxR>0?((rel[b]||0)/maxR*100).toFixed(1):0;return`<div class="band-row"><div class="band-label">${b}</div><div class="band-bar-wrap"><div class="band-bar" style="width:${pct}%;background:${BAND_COLORS[b]||'#5DADE2'}"></div></div><div class="band-value">${((rel[b]||0)*100).toFixed(1)}%</div></div>`}).join('');
+  if(psdB64){const img=document.getElementById('psd-image');img.src='data:image/png;base64,'+psdB64;img.classList.remove('hidden')}
+  const evs=events||s.epileptiform_events||[];
+  if(evs.length){document.getElementById('events-section').classList.remove('hidden');document.getElementById('events-tbody').innerHTML=evs.map(ev=>{const c=ev.type==='spike'||ev.type==='sharp_wave'?'var(--red)':'var(--amber)';return`<tr><td style="color:${c};font-weight:600">${ev.type}</td><td>${ev.channel||'—'}</td><td>${ev.time_sec!=null?ev.time_sec.toFixed(2):'—'}</td><td>${ev.amplitude!=null?ev.amplitude.toFixed(2):'—'}</td><td>${ev.duration_ms!=null?ev.duration_ms.toFixed(0):'—'}</td></tr>`}).join('')}
+}
+
+function populateClinical(data){
+  document.getElementById('clinical-ph').classList.add('hidden');document.getElementById('clinical-content').classList.remove('hidden');
+  const meta=data.patient_metadata||{};
+  const skip=['channel_info','channel_labels'];
+  document.getElementById('meta-grid').innerHTML=Object.entries(meta).filter(([k])=>!skip.includes(k)).map(([k,v])=>`<div class="meta-row"><span class="meta-key">${k.replace(/_/g,' ')}</span><span class="meta-val">${Array.isArray(v)?v.join(', '):v}</span></div>`).join('')||'<p style="color:var(--text-dim)">No metadata.</p>';
+  const sr=data.sleep_result;
+  if(sr){
+    document.getElementById('sleep-section').classList.remove('hidden');
+    const sd=sr.stage_durations||{};
+    document.getElementById('sleep-metrics').innerHTML=[{l:'Efficiency',v:sr.sleep_efficiency+'%'},{l:'Epochs',v:(sr.hypnogram||[]).length},{l:'Wake',v:(sd.Wake||0)+' min'},{l:'Method',v:sr.staging_method==='yasa'?'YASA ML':'Rule-based'}].map(m=>`<div class="metric-card"><div class="label">${m.l}</div><div class="value" style="font-size:1.1rem">${m.v}</div></div>`).join('');
+    if(sr.hypnogram_png){const img=document.getElementById('sleep-img');img.src='data:image/png;base64,'+sr.hypnogram_png;img.classList.remove('hidden')}
+  }
+}
+
+function populateReport(data){
+  document.getElementById('report-ph').classList.add('hidden');document.getElementById('report-content').classList.remove('hidden');
+  document.getElementById('report-text').textContent=data.llm_report||'No report.';
+  if(data.scientific_context){document.getElementById('science-section').classList.remove('hidden');document.getElementById('science-text').textContent=data.scientific_context}
+}
+
+// ── SMART SUGGESTIONS ──────────────────────────────────────────
+async function loadSmartSuggestions(){
+  document.getElementById('chat-suggestions').innerHTML='<span style="font-size:.72rem;color:var(--text-mute)">🔄 Generating contextual questions…</span>';
+  try{
+    const res=await fetch(`${API}/smart-suggestions`,{method:'POST',headers:authH()});
+    const data=await res.json();
+    if(!res.ok)throw new Error();
+    renderSuggestions(data.suggestions||[]);
+  }catch{renderSuggestions(['What does the seizure risk mean clinically?','Explain the dominant frequency band.','What differential diagnoses should I consider?'])}
+}
+
+function enableChat(){document.getElementById('chat-ph').classList.add('hidden');document.getElementById('chat-content').classList.remove('hidden');loadSmartSuggestions()}
+function renderSuggestions(arr){document.getElementById('chat-suggestions').innerHTML=arr.map(s=>`<div class="chip" onclick="fillChat(this.textContent)">${s}</div>`).join('')}
+function fillChat(t){document.getElementById('chat-input').value=t;document.getElementById('chat-input').focus()}
+
+// ── VOICE ──────────────────────────────────────────────────────
+function toggleVoice(){if(!('webkitSpeechRecognition'in window)&&!('SpeechRecognition'in window)){alert('Voice input requires Chrome or Edge.');return}_isListening?stopVoice():startVoice()}
+function startVoice(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;_recognition=new SR();_recognition.continuous=false;_recognition.interimResults=true;_recognition.lang='en-US';_recognition.onstart=()=>{_isListening=true;document.getElementById('mic-btn').classList.add('listening');document.getElementById('voice-status').style.display='block'};_recognition.onresult=e=>{let t='';for(let i=e.resultIndex;i<e.results.length;i++)t+=e.results[i][0].transcript;document.getElementById('chat-input').value=t};_recognition.onend=()=>{stopVoice();if(document.getElementById('chat-input').value.trim())sendChat()};_recognition.onerror=e=>{stopVoice()};_recognition.start()}
+function stopVoice(){_isListening=false;document.getElementById('mic-btn').classList.remove('listening');document.getElementById('voice-status').style.display='none';if(_recognition)try{_recognition.stop()}catch(e){}}
+
+// ── CHAT ───────────────────────────────────────────────────────
+function appendMsg(role,text){const win=document.getElementById('chat-window');const d=document.createElement('div');d.className=`chat-msg ${role}`;d.innerHTML=`<div class="chat-label">${role==='bot'?'🧠 NeuroLab Assistant':'You'}</div><div class="chat-bubble">${text.replace(/\n/g,'<br>')}</div>`;win.appendChild(d);win.scrollTop=win.scrollHeight}
+function showTyping(){const win=document.getElementById('chat-window');const el=document.createElement('div');el.id='typing';el.className='chat-msg bot';el.innerHTML='<div class="chat-label">🧠NeuroLab Assistant</div><div class="chat-bubble" style="color:var(--text-dim)">● ● ●</div>';win.appendChild(el);win.scrollTop=win.scrollHeight}
+function hideTyping(){const el=document.getElementById('typing');if(el)el.remove()}
+
+async function sendChat(){
+  const inp=document.getElementById('chat-input'),msg=inp.value.trim();if(!msg)return;inp.value='';stopVoice();appendMsg('user',msg);showTyping();
+  try{const res=await fetch(`${API}/chat`,{method:'POST',headers:authJSON(),body:JSON.stringify({message:msg})});const data=await res.json();hideTyping();if(!res.ok){appendMsg('bot',`Error: ${data.detail||'Something went wrong.'}`);return}appendMsg('bot',data.reply||'');if(data.suggestions&&data.suggestions.length)renderSuggestions(data.suggestions)}
+  catch(e){hideTyping();appendMsg('bot',`Server error: ${e.message}`)}
+}
+
+async function resetChat(){await fetch(`${API}/chat/reset`,{method:'POST',headers:authH()});document.getElementById('chat-window').innerHTML='<div class="chat-msg bot"><div class="chat-label">🧠 NeuroLab Assistant</div><div class="chat-bubble">Chat cleared.</div></div>';loadSmartSuggestions()}
+
+// ── PATIENT SESSIONS FOR COMPARE ───────────────────────────────
+async function loadPatientSessionsForCompare(){
+  const pid=document.getElementById('compare-patient').value;
+  if(!pid){document.getElementById('compare-db-sessions').classList.add('hidden');return}
+  try{
+    const res=await fetch(`${API}/patients/${pid}`,{headers:authH()});
+    const p=await res.json();
+    document.getElementById('compare-db-sessions').classList.remove('hidden');
+    document.getElementById('db-sessions-list').innerHTML=p.sessions.length
+      ?p.sessions.map(s=>`<div class="session-card" style="cursor:pointer" onclick="addFromDB(${JSON.stringify(s).replace(/"/g,'&quot;')})">
+          <div><div class="session-label">${s.session_label}</div><div class="session-meta">${s.recorded_at||''} · Risk: ${s.seizure_risk||'?'} · ${s.n_events} events</div></div>
+          <button class="btn btn-secondary btn-sm">+ Add to Compare</button>
+        </div>`).join('')
+      :'<div class="alert alert-info"><span>ℹ️</span> No sessions for this patient.</div>';
+  }catch(e){}
+}
+
+async function addFromDB(sessionMeta){
+  showLoader(`Loading session "${sessionMeta.session_label}"…`,'');
+  try{
+    const res=await fetch(`${API}/patients/sessions/${sessionMeta.id}`,{headers:authH()});
+    const sd=await res.json();hideLoader();
+    _compareSessions.push({label:sd.session_label,summary:sd.eeg_summary});
+    renderCompareSessions();
+    document.getElementById('compare-btn').disabled=_compareSessions.length<2;
+  }catch(e){hideLoader();alert('Failed to load session.')}
+}
+
+// ── COMPARE — MANUAL EDF ───────────────────────────────────────
+async function addCompareSession(){
+  const label=document.getElementById('sess-label').value.trim()||`Session ${_compareSessions.length+1}`;
+  const file=document.getElementById('sess-file').files[0];
+  if(!file){document.getElementById('sess-error').classList.remove('hidden');document.getElementById('sess-error-msg').textContent='Select an EDF file.';return}
+  document.getElementById('sess-error').classList.add('hidden');
+  showLoader(`Analysing ${label}…`,'Please wait…');
+  const form=new FormData();
+  const pid=document.getElementById('compare-patient').value||document.getElementById('upload-patient').value;
+  form.append('file',file);form.append('run_sleep',false);form.append('run_knowledge',false);
+  form.append('patient_id',pid||'1');form.append('session_label',label);
+  try{
+    const res=await fetch(`${API}/analyze`,{method:'POST',headers:authH(),body:form});
+    const data=await res.json();hideLoader();
+    if(!res.ok||!data.success){document.getElementById('sess-error').classList.remove('hidden');document.getElementById('sess-error-msg').textContent=data.detail||'Failed.';return}
+    _compareSessions.push({label,summary:data.summary});
+    document.getElementById('sess-label').value='';document.getElementById('sess-file').value='';
+    renderCompareSessions();
+    document.getElementById('compare-btn').disabled=_compareSessions.length<2;
+  }catch(e){hideLoader();document.getElementById('sess-error').classList.remove('hidden');document.getElementById('sess-error-msg').textContent=`Error: ${e.message}`}
+}
+
+function renderCompareSessions(){
+  const rc={low:'var(--green)',moderate:'var(--amber)',high:'var(--red)',unknown:'var(--text-dim)'};
+  document.getElementById('compare-sessions-list').innerHTML=_compareSessions.map((s,i)=>{
+    const risk=s.summary.seizure_risk||'unknown';
+    return`<div class="compare-sess-card">
+      <div><div style="font-size:.88rem;font-weight:600">${i+1}. ${s.label}</div>
+      <div style="font-size:.72rem;color:var(--text-dim)">${s.summary.channels} ch · ${s.summary.duration_sec}s · ${(s.summary.epileptiform_events||[]).length} events</div></div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span class="risk-badge risk-${risk}" style="font-size:.72rem">${risk.toUpperCase()}</span>
+        <button class="btn btn-danger btn-sm" onclick="removeCompareSession(${i})">✕</button>
+      </div></div>`;
+  }).join('');
+}
+
+function removeCompareSession(i){_compareSessions.splice(i,1);renderCompareSessions();document.getElementById('compare-btn').disabled=_compareSessions.length<2;document.getElementById('compare-results').classList.add('hidden')}
+function clearCompareSessions(){_compareSessions=[];renderCompareSessions();document.getElementById('compare-btn').disabled=true;document.getElementById('compare-results').classList.add('hidden')}
+
+async function runComparison(){
+  if(_compareSessions.length<2)return;
+  showLoader('Comparing EEG sessions…','AI analysing longitudinal trends…');
+  const pid=document.getElementById('compare-patient').value;
+  try{
+    const res=await fetch(`${API}/compare`,{method:'POST',headers:authJSON(),body:JSON.stringify({sessions:_compareSessions,patient_id:pid?parseInt(pid):null,group_label:`Comparison ${new Date().toLocaleDateString()}`})});
+    const data=await res.json();hideLoader();
+    if(!res.ok){alert(data.detail||'Comparison failed.');return}
+    populateComparison(data);
+  }catch(e){hideLoader();alert(`Error: ${e.message}`)}
+}
+
+function populateComparison(data){
+  document.getElementById('compare-results').classList.remove('hidden');
+  const tmap={improving:{label:'📉 Improving',cls:'trend-improving'},worsening:{label:'📈 Worsening',cls:'trend-worsening'},stable:{label:'➡ Stable',cls:'trend-stable'}};
+  const t=tmap[data.risk_trend]||tmap.stable;
+  document.getElementById('trend-badge').innerHTML=`<span class="${t.cls}" style="font-size:1rem">${t.label}</span>`;
+  const rc={low:'var(--green)',moderate:'var(--amber)',high:'var(--red)',unknown:'var(--text-dim)'};
+  document.getElementById('compare-tbody').innerHTML=(data.metrics_table||[]).map(m=>{const c=rc[m.seizure_risk]||'var(--text-dim)';return`<tr><td style="font-weight:600">${m.label}</td><td style="color:${c};font-weight:700">${(m.seizure_risk||'').toUpperCase()}</td><td>${m.events}</td><td>${m.peaks}</td><td>${m.delta_pct}%</td><td>${m.theta_pct}%</td><td>${m.alpha_pct}%</td><td>${m.beta_pct}%</td><td>${m.gamma_pct}%</td></tr>`}).join('');
+  document.getElementById('band-shifts-list').innerHTML=Object.entries(data.band_shifts||{}).map(([band,info])=>{const cls=info.diff>2?'shift-up':(info.diff<-2?'shift-down':'shift-stable');const arrow=info.diff>2?'↑':(info.diff<-2?'↓':'→');return`<div class="band-shift-row"><span style="width:55px;color:${BAND_COLORS[band]||'var(--text-dim)'};font-weight:600">${band}</span><span>${info.first}% → ${info.last}% <span class="${cls}" style="margin-left:7px;font-weight:700">${arrow} ${Math.abs(info.diff).toFixed(1)}%</span></span></div>`}).join('');
+  const an=data.new_anomalies||[];
+  if(an.length){document.getElementById('anomalies-section').classList.remove('hidden');document.getElementById('anomalies-text').textContent=an.join(', ')}
+  document.getElementById('compare-report').textContent=data.trend_report||'';
+  document.getElementById('compare-results').scrollIntoView({behavior:'smooth'});
+}
+
+// ── PDF DOWNLOAD ───────────────────────────────────────────────
+async function downloadPDF(){
+  try{
+    const res=await fetch(`${API}/report/pdf`,{headers:authH()});
+    if(!res.ok){const err=await res.json().catch(()=>({}));alert(err.detail||'PDF generation failed.');return}
+    const blob=await res.blob();
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url;
+    const pid=(_analysisData?.patient_metadata?.patient_id)||'report';
+    a.download=`neurolab_${pid}.pdf`;
+    document.body.appendChild(a);a.click();
+    document.body.removeChild(a);URL.revokeObjectURL(url);
+  }catch(e){alert(`Download failed: ${e.message}`)}
+}
+
+// ── HELPERS ────────────────────────────────────────────────────
+function showLoader(t,s){document.getElementById('loader-text').textContent=t;document.getElementById('loader-sub').textContent=s;document.getElementById('loader').classList.add('show')}
+function hideLoader(){document.getElementById('loader').classList.remove('show')}
+</script>
+</body>
+</html>

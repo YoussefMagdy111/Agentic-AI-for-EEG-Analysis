@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>NeuroLab: Agentic AI for EEG Analysis — Login</title>
+<style>
+  :root{--bg:#0A1628;--surface:#0D1B2A;--card:#122540;--border:#1A3050;--accent:#1B7FA8;--glow:#5DC8F0;--green:#2ECC71;--red:#C0392B;--text:#E8F4FD;--text-dim:#7FB3CC;--text-mute:#4A6D85;--radius:12px}
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+  .bg-waves{position:fixed;inset:0;z-index:0;opacity:.07}
+  .bg-waves svg{width:100%;height:100%}
+  .wave-path{stroke:var(--glow);stroke-width:1.5;fill:none}
+  .login-wrap{position:relative;z-index:1;width:100%;max-width:440px;padding:24px}
+  .logo-block{text-align:center;margin-bottom:32px}
+  .logo-icon{font-size:3rem;margin-bottom:8px}
+  .logo-block h1{font-size:1.8rem;font-weight:800}
+  .logo-block h1 span{color:var(--glow)}
+  .logo-block p{font-size:.78rem;color:var(--text-dim);margin-top:4px;letter-spacing:.5px;text-transform:uppercase}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:36px 32px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+  .tabs{display:flex;background:var(--surface);border-radius:8px;padding:4px;margin-bottom:28px;gap:4px}
+  .tab-btn{flex:1;padding:9px;background:transparent;border:none;color:var(--text-dim);font-size:.85rem;font-weight:600;cursor:pointer;border-radius:6px;transition:.2s}
+  .tab-btn.active{background:var(--accent);color:#fff}
+  .form-group{margin-bottom:18px}
+  label{display:block;font-size:.75rem;font-weight:600;color:var(--text-dim);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+  input{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:11px 14px;color:var(--text);font-size:.88rem;outline:none;transition:.2s}
+  input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(27,127,168,.15)}
+  input::placeholder{color:var(--text-mute)}
+  .btn{width:100%;padding:12px;border-radius:8px;font-size:.92rem;font-weight:700;cursor:pointer;border:none;transition:.2s;margin-top:6px}
+  .btn-primary{background:var(--accent);color:#fff}
+  .btn-primary:hover{background:#22A5D9;box-shadow:0 0 16px rgba(27,127,168,.4)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .alert{padding:10px 14px;border-radius:8px;font-size:.82rem;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+  .alert-danger{background:rgba(192,57,43,.12);border:1px solid var(--red);color:#e57373}
+  .alert-success{background:rgba(46,204,113,.10);border:1px solid var(--green);color:var(--green)}
+  .hidden{display:none!important}
+  .footer-note{text-align:center;font-size:.72rem;color:var(--text-mute);margin-top:20px}
+  .spinner-inline{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;vertical-align:middle;margin-right:6px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="bg-waves">
+  <svg viewBox="0 0 1440 800" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+    <path class="wave-path" d="M0,400 L60,400 L80,340 L100,460 L120,320 L140,480 L160,360 L180,420 L200,400 L300,400 L320,350 L340,450 L360,330 L380,470 L400,400 L600,400 L620,360 L640,440 L660,320 L680,480 L700,400 L900,400 L920,350 L940,450 L960,380 L980,420 L1000,400 L1200,400 L1220,340 L1240,460 L1260,380 L1280,420 L1300,400 L1440,400"/>
+  </svg>
+</div>
+<div class="login-wrap">
+  <div class="logo-block">
+    <div class="logo-icon">🧠</div>
+    <h1>Neuro<span>Lab</span></h1>
+    <p>AI-Powered Clinical EEG Analysis Platform</p>
+  </div>
+  <div class="card">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('login',this)">Sign In</button>
+      <button class="tab-btn" onclick="switchTab('register',this)">Register</button>
+    </div>
+    <!-- LOGIN -->
+    <div id="tab-login">
+      <div id="login-error" class="alert alert-danger hidden"><span>⚠️</span><span id="login-error-msg"></span></div>
+      <div class="form-group"><label>Username</label><input id="login-username" type="text" placeholder="Enter your username" autocomplete="username"></div>
+      <div class="form-group"><label>Password</label><input id="login-password" type="password" placeholder="Enter your password" onkeydown="if(event.key==='Enter')doLogin()"></div>
+      <button class="btn btn-primary" id="login-btn" onclick="doLogin()">Sign In</button>
+    </div>
+    <!-- REGISTER -->
+    <div id="tab-register" class="hidden">
+      <div id="reg-error"   class="alert alert-danger  hidden"><span>⚠️</span><span id="reg-error-msg"></span></div>
+      <div id="reg-success" class="alert alert-success hidden"><span>✅</span> Account created! Please sign in.</div>
+      <div class="form-group"><label>Full Name</label><input id="reg-name" type="text" placeholder="Dr. Jane Smith"></div>
+      <div class="form-group"><label>Username</label><input id="reg-username" type="text" placeholder="Choose a username"></div>
+      <div class="form-group"><label>Email</label><input id="reg-email" type="email" placeholder="you@hospital.com"></div>
+      <div class="form-group"><label>Password <span style="color:var(--text-mute)">(min 6 chars)</span></label><input id="reg-password" type="password" placeholder="Choose a password"></div>
+      <button class="btn btn-primary" id="reg-btn" onclick="doRegister()">Create Account</button>
+    </div>
+  </div>
+  <div class="footer-note">NeuroLab: Agentic AI for EEG Analysis</div>
+</div>
+<script>
+const API='/api';
+function switchTab(tab,btn){document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');document.getElementById('tab-login').classList.toggle('hidden',tab!=='login');document.getElementById('tab-register').classList.toggle('hidden',tab!=='register')}
+function setLoading(id,v,label){const b=document.getElementById(id);b.disabled=v;b.innerHTML=v?`<span class="spinner-inline"></span>${label}`:label}
+function showErr(aid,mid,msg){document.getElementById(aid).classList.remove('hidden');document.getElementById(mid).textContent=msg}
+async function doLogin(){
+  const u=document.getElementById('login-username').value.trim(),p=document.getElementById('login-password').value;
+  if(!u||!p){showErr('login-error','login-error-msg','Please fill in all fields.');return}
+  setLoading('login-btn',true,'Signing in…');
+  try{
+    const form=new URLSearchParams();form.append('username',u);form.append('password',p);
+    const res=await fetch(`${API}/auth/login`,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:form});
+    const data=await res.json();
+    if(!res.ok){showErr('login-error','login-error-msg',data.detail||'Login failed.');return}
+    localStorage.setItem('ns_token',data.access_token);localStorage.setItem('ns_username',data.username);
+    localStorage.setItem('ns_fullname',data.full_name);localStorage.setItem('ns_role',data.role);
+    window.location.href='/app';
+  }catch(e){showErr('login-error','login-error-msg',`Cannot reach server: ${e.message}`)}
+  finally{setLoading('login-btn',false,'Sign In')}
+}
+async function doRegister(){
+  const name=document.getElementById('reg-name').value.trim(),u=document.getElementById('reg-username').value.trim(),e=document.getElementById('reg-email').value.trim(),p=document.getElementById('reg-password').value;
+  if(!u||!e||!p){showErr('reg-error','reg-error-msg','Please fill in all required fields.');return}
+  setLoading('reg-btn',true,'Creating account…');
+  try{
+    const res=await fetch(`${API}/auth/register`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:u,email:e,password:p,full_name:name})});
+    const data=await res.json();
+    if(!res.ok){showErr('reg-error','reg-error-msg',data.detail||'Registration failed.');return}
+    document.getElementById('reg-error').classList.add('hidden');document.getElementById('reg-success').classList.remove('hidden');
+    setTimeout(()=>switchTab('login',document.querySelectorAll('.tab-btn')[0]),1500);
+  }catch(e){showErr('reg-error','reg-error-msg',`Cannot reach server: ${e.message}`)}
+  finally{setLoading('reg-btn',false,'Create Account')}
+}
+if(localStorage.getItem('ns_token')){fetch(`${API}/auth/me`,{headers:{Authorization:`Bearer ${localStorage.getItem('ns_token')}`}}).then(r=>{if(r.ok)window.location.href='/app'}).catch(()=>{})}
+</script>
+</body>
+</html>

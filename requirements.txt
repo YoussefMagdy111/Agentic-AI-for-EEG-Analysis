@@ -1,0 +1,57 @@
+# ══════════════════════════════════════════════════════════════════
+#  NeuroSim Lab — Python Dependencies
+#  Install: pip install -r requirements.txt
+# ══════════════════════════════════════════════════════════════════
+
+# ── Core EEG signal processing ────────────────────────────────────
+mne>=1.6.0
+numpy>=1.26.0
+scipy>=1.12.0
+pyedflib>=0.1.28
+
+# ── Machine learning / sleep staging ─────────────────────────────
+yasa>=0.6.5
+scikit-learn>=1.4.0
+
+# ── LangChain stack ───────────────────────────────────────────────
+langchain>=0.2.0
+langchain-core>=0.2.0
+langchain-community>=0.2.0
+langchain-groq>=0.1.6
+langchain-classic>=0.0.2
+
+# ── Vector store & embeddings ─────────────────────────────────────
+chromadb>=0.5.0
+sentence-transformers>=2.7.0
+huggingface-hub>=0.23.0
+
+# ── Groq LLM client ───────────────────────────────────────────────
+groq>=0.9.0
+
+# ── PDF generation ────────────────────────────────────────────────
+reportlab>=4.1.0
+Pillow>=10.3.0
+
+# ── Document loaders ──────────────────────────────────────────────
+pypdf>=4.2.0
+
+# ── Visualisation ─────────────────────────────────────────────────
+plotly>=5.22.0
+matplotlib>=3.8.0
+pandas>=2.2.0
+
+# ── FastAPI backend ────────────────────────────────────────────────
+fastapi>=0.111.0
+uvicorn>=0.29.0
+python-multipart>=0.0.9
+python-dotenv>=1.0.0
+
+# ── Auth ──────────────────────────────────────────────────────────
+python-jose[cryptography]>=3.3.0
+passlib[bcrypt]>=1.7.4
+
+# ── Database ──────────────────────────────────────────────────────
+sqlalchemy>=2.0.0
+
+# ── Streamlit (legacy UI, optional) ──────────────────────────────
+streamlit>=1.35.0
