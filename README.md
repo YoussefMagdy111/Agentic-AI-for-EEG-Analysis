@@ -2,6 +2,9 @@
 NeuroLab — AI-powered clinical EEG analysis platform. Automated signal processing, LLM-generated clinical reports, conversational AI chat, sleep staging, and longitudinal patient history comparison. Built with FastAPI, MNE-Python, LangChain, and LLaMA-3.3-70b via Groq.
 
 <img width="580" height="232" alt="image" src="https://github.com/user-attachments/assets/bd5e8b39-8978-438f-bb84-449297872f88" />
+
+
+
 ## 🏗️ System Architecture
 
 The diagram above illustrates NeuroLab's full-stack architecture across five 
@@ -57,4 +60,69 @@ uploaded EDF recording.
 > **Design principle:** All six stages are deterministic and mathematically 
 > auditable — no machine learning is involved in the signal processing pipeline. 
 > This ensures reproducible, transparent results suitable for clinical decision support.
+>
+> ## 🚀 Getting Started
+
+### Prerequisites
+
+Before running NeuroLab, make sure you have the following installed:
+
+| Requirement | Version | Download |
+|-------------|---------|----------|
+| Python | 3.10 or 3.11 | [python.org](https://python.org) |
+| Git | Latest | [git-scm.com](https://git-scm.com) |
+| Chrome or Edge | Latest | For voice input feature |
+
+> ⚠️ Python 3.12 is not fully supported by YASA (sleep staging). Use 3.10 or 3.11.
+
+---
+
+### 1️⃣ Clone the Repository
+
+```bash
+git clone https://github.com/YOUR_USERNAME/NeuroLab.git
+cd NeuroLab
+```
+
+---
+
+### 2️⃣ Create a Virtual Environment
+
+```bash
+# Create virtual environment
+python -m venv venv
+
+# Activate it — Windows
+venv\Scripts\activate
+
+# Activate it — Mac / Linux
+source venv/bin/activate
+```
+
+> You should see `(venv)` at the start of your terminal line.
+
+---
+
+### 3️⃣ Install Dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+> This takes 3–10 minutes the first time. It installs MNE-Python, LangChain,
+> FastAPI, YASA, ChromaDB, and all other dependencies.
+
+---
+
+### 4️⃣ Configure Environment Variables
+
+```bash
+# Copy the example file
+cp .env.example .env
+```
+
+Open `.env` and fill in your values:
+
+```env
+GROQ_API_KEY=gsk_y
 
